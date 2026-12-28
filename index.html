@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linux 操作系统期末复习工作台</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 移动端遮罩 -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- 左侧导航栏 -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">&gt;_</div>
+          <div>
+            <h1 class="brand-title">Linux 复习台</h1>
+            <p class="brand-sub">完整 6 页题库 · 5 大题型精解</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="关闭侧栏" aria-label="关闭侧栏">✕</button>
+      </div>
+
+      <!-- 总体进度卡片 -->
+      <div class="progress-card">
+        <div class="progress-top">
+          <span class="progress-label">总复习掌握度</span>
+          <span id="overallPercent" class="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="overallBar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-stats">
+          <div class="stat-pill">
+            <span class="stat-num" id="statMastered">0</span>
+            <span class="stat-lbl">已掌握</span>
+          </div>
+          <div class="stat-pill stat-wrong">
+            <span class="stat-num" id="statWrong">0</span>
+            <span class="stat-lbl">错题</span>
+          </div>
+          <div class="stat-pill stat-star">
+            <span class="stat-num" id="statStarred">0</span>
+            <span class="stat-lbl">收藏</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 学习模式切换 -->
+      <div class="sidebar-group">
+        <div class="group-title">学习模式</div>
+        <div class="mode-switcher" role="tablist">
+          <button class="mode-btn active" data-mode="practice" role="tab">刷题练习</button>
+          <button class="mode-btn" data-mode="recite" role="tab">背题速览</button>
+          <button class="mode-btn" data-mode="exam" role="tab">模拟自测</button>
+        </div>
+      </div>
+
+      <!-- 题型导航 -->
+      <nav class="sidebar-group nav-list" aria-label="题型分类">
+        <div class="group-title">试卷模块</div>
+        <div id="sectionNav"></div>
+
+        <div class="group-title" style="margin-top: 14px;">专项复习</div>
+        <button class="nav-item" data-view="wrong">
+          <span class="nav-dot dot-danger"></span>
+          <span class="nav-text">错题本</span>
+          <span class="nav-badge" id="badgeWrong">0</span>
+        </button>
+        <button class="nav-item" data-view="starred">
+          <span class="nav-dot dot-warn"></span>
+          <span class="nav-text">重点收藏</span>
+          <span class="nav-badge" id="badgeStarred">0</span>
+        </button>
+        <button class="nav-item" data-view="errata">
+          <span class="nav-dot dot-info"></span>
+          <span class="nav-text">原卷勘误专题</span>
+          <span class="nav-badge" id="badgeErrata">6</span>
+        </button>
+      </nav>
+
+      <!-- 底部工具 -->
+      <div class="sidebar-footer">
+        <button id="openCheatsheetBtn" class="footer-btn primary-soft">
+          <span>📋 考前速查小抄</span>
+        </button>
+        <div class="footer-row">
+          <button id="themeToggleBtn" class="footer-btn" title="切换深浅主题">🌙 深色</button>
+          <button id="resetProgressBtn" class="footer-btn danger-soft" title="重置本地记录">↺ 重置</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <main class="main-area">
+      <!-- 顶部工具栏 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" aria-label="打开菜单">☰</button>
+          <div>
+            <h2 id="viewTitle" class="view-title">一、选择题</h2>
+            <p id="viewDesc" class="view-desc">共 49 题（原卷第 36 题空缺，保留原题号）</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls" id="studyControls">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="搜索题干、命令、考点..." autocomplete="off" />
+          </div>
+
+          <div class="segmented" id="statusFilter">
+            <button class="seg-btn active" data-filter="all">全部</button>
+            <button class="seg-btn" data-filter="unmastered">未掌握</button>
+            <button class="seg-btn" data-filter="mastered">已掌握</button>
+          </div>
+
+          <div class="segmented" id="layoutToggle" title="切换列表或单题专注卡片">
+            <button class="seg-btn active" data-layout="list">列表</button>
+            <button class="seg-btn" data-layout="focus">单题</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 快捷操作条（背题/专注模式提示） -->
+      <div id="subToolbar" class="sub-toolbar hidden"></div>
+
+      <!-- 主内容容器 -->
+      <div id="contentContainer" class="content-container"></div>
+    </main>
+  </div>
+
+  <!-- 考前速查小抄弹窗 -->
+  <div id="cheatsheetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cheatsheetTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="cheatsheetTitle">Linux 考前高频考点速查</h3>
+          <p class="modal-sub">权限计算 · vi 三模式 · 目录结构 · Shell 测试符</p>
+        </div>
+        <button id="closeCheatsheetBtn" class="icon-btn" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div id="cheatsheetBody" class="modal-body cheatsheet-grid"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
